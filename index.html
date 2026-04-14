@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>KOF Phaser</title>
+<script src="https://cdn.jsdelivr.net/npm/phaser@3/dist/phaser.js"></script>
+<style>
+body{margin:0}
+</style>
+</head>
+<body>
+
+<script>
+var config = {
+    type: Phaser.AUTO,
+    width: 800,
+    height: 400,
+    physics: { default: 'arcade' },
+    scene: {
+        preload: preload,
+        create: create,
+        update: update
+    }
+};
+
+var game = new Phaser.Game(config);
+
+let player, enemy, cursors;
+let damage = 10;
+let speed = 200;
+
+function preload(){}
+
+function create(){
+    player = this.add.rectangle(100, 300, 50, 80, 0xff0000);
+    enemy = this.add.rectangle(700, 300, 50, 80, 0x0000ff);
+
+    this.physics.add.existing(player);
+    this.physics.add.existing(enemy);
+
+    player.body.setCollideWorldBounds(true);
+
+    cursors = this.input.keyboard.createCursorKeys();
+
+    this.input.keyboard.on('keydown-SPACE', ()=>{
+        if(Phaser.Math.Distance.Between(player.x, player.y, enemy.x, enemy.y) < 100){
+            enemy.fillColor = 0xffff00;
+            setTimeout(()=> enemy.fillColor = 0x0000ff, 200);
+        }
+    });
+
+    // Promo input
+    let input = document.createElement("input");
+    input.placeholder = "Promo Code";
+    input.style.position = "absolute";
+    input.style.top = "10px";
+    input.style.left = "10px";
+    document.body.appendChild(input);
+
+    input.addEventListener("change", ()=>{
+        let code = input.value.toUpperCase();
+        if(code==="KOFPOWER"){
+            damage = 40;
+            alert("Power Up");
+        }
+        if(code==="FAST"){
+            speed = 400;
+            alert("Speed Up");
+        }
+    });
+}
+
+function update(){
+    player.body.setVelocityX(0);
+
+    if(cursors.left.isDown){
+        player.body.setVelocityX(-speed);
+    }
+    else if(cursors.right.isDown){
+        player.body.setVelocityX(speed);
+    }
+}
+</script>
+
+</body>
+</html>
